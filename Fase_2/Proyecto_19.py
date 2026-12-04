@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-sys.path.append("Fase 1")
+sys.path.append("Fase_1")
 import Proyecto_6 as p6 # type: ignore
 import Proyecto_11 as p11
 import Proyecto_16 as p16

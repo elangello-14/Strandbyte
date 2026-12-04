@@ -8,7 +8,8 @@ def validar_secuencia(cadena):
             return True
     else:
         for char_ambiguo in chars_ambiguos:
-            if char_ambiguo in cadena:
+            # Estaría bien dar una vuelta a esto, quizás unir los conjuntos de chars aceptados y ambiguos
+            if char_ambiguo in cadena and cadena:
                 return "True_chars_ambiguos"
             else:
                 return False

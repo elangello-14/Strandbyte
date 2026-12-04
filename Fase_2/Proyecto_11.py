@@ -33,7 +33,7 @@ def leer_fasta(archivo):
 
 # ------- RESULTADOS ---------
 if __name__ == "__main__":
-    resultado = leer_fasta(Path("Fase 2\\secuencias.fasta"))
+    resultado = leer_fasta(Path("Fase_2\\secuencias.fasta"))
     for i in range(len(resultado)):
         
         print(f'''

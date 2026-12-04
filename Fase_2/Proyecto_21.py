@@ -2,7 +2,7 @@ from Proyecto_11 import leer_fasta
 from collections import Counter
 from pathlib import Path
 import sys
-sys.path.append("Fase 1")
+sys.path.append("Fase_1")
 from Proyecto_6 import validar_secuencia # type: ignore
 
 # ------ Función mostrar kmers --------

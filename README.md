@@ -15,8 +15,8 @@
 
 | Fase | Enfoque | Ejemplos |
 | --- | --- | --- |
-| **Fase 1** | Fundamentos de secuencias de ADN | longitud, conteo de bases, contenido GC, complemento, reverso complementario, validación y menú interactivo |
-| **Fase 2** | Análisis de secuencias y FASTA | lectura de FASTA, traducción básica, *k-mers*, comparación de secuencias, mutaciones y resúmenes estadísticos |
+| **Fase_1** | Fundamentos de secuencias de ADN | longitud, conteo de bases, contenido GC, complemento, reverso complementario, validación y menú interactivo |
+| **Fase_2** | Análisis de secuencias y FASTA | lectura de FASTA, traducción básica, *k-mers*, comparación de secuencias, mutaciones y resúmenes estadísticos |
 | **Otros** | Experimentos de Python | módulos, importaciones y ejercicios aislados |
 
 Los scripts están numerados para reflejar el progreso del itinerario. Los archivos FASTA incluidos son ejemplos pequeños para practicar; no contienen datos clínicos ni identificables.
@@ -33,7 +33,7 @@ Clona el repositorio y ejecuta un script desde la raíz del proyecto:
 ```bash
 git clone https://github.com/elangello-14/Strandbyte.git
 cd Strandbyte
-python "Fase 1/Proyecto_10.py"
+python "Fase_1/Proyecto_10.py"
 ```
 
 Algunos ejercicios de la Fase 2 solicitan por consola la ruta de un archivo FASTA. Puedes usar los archivos de ejemplo disponibles en `Fase 2/`.

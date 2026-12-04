@@ -2,10 +2,11 @@ from Proyecto_11 import leer_fasta
 from collections import Counter
 from pathlib import Path
 import sys
-sys.path.append("Fase 1")
+sys.path.append("Fase_1")
 from Proyecto_6 import validar_secuencia #type: ignore
 import textwrap
 
+# *** Dar una vuelta con la nueva estructura del proyecto 6 
 # ----- FUNCIONES --------
 def analisis_secuencia(secuencia):
     contador = Counter(secuencia)
@@ -42,7 +43,7 @@ def analisis_secuencia(secuencia):
 # ---- INPUTS Y RESULTADOS ----
 if __name__ == "__main__":
     # ruta = input("Introduce la ruta del archivo FASTA: ")
-    ruta = "Fase 2\\secuencias_2.fasta"
+    ruta = "Fase_2\\secuencias_2.fasta"
     archivo = Path(ruta)
     try:
         datos_fasta = leer_fasta(archivo)

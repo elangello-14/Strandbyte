@@ -1,5 +1,5 @@
 import sys
-sys.path.append("Fase 1")
+sys.path.append("Fase_1")
 import Proyecto_6 as p6 # type: ignore
 
 def comparar_secuencias(cadena_1, cadena_2):
