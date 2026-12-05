@@ -6,7 +6,6 @@ sys.path.append("Fase_1")
 from Proyecto_6 import validar_secuencia #type: ignore
 import textwrap
 
-# *** Dar una vuelta con la nueva estructura del proyecto 6 
 # ----- FUNCIONES --------
 def analisis_secuencia(secuencia):
     contador = Counter(secuencia)
@@ -61,7 +60,7 @@ if __name__ == "__main__":
                 print("La secuencia es incorrecta")
                 
             elif validar_secuencia(secuencia) == "True_chars_ambiguos":
-                print(resultado)
+                analisis = analisis_secuencia(secuencia)
                 resultado_ambiguo = textwrap.dedent(f'''
                 ------------------------------------                                    
                 <<< Análisis ambiguo >>>
@@ -73,15 +72,17 @@ if __name__ == "__main__":
                         T: {analisis["bases"]["T"]} ({analisis["porcentaje_bases"]["T"]}%)
                         G: {analisis["bases"]["G"]} ({analisis["porcentaje_bases"]["G"]}%)
                         C: {analisis["bases"]["C"]} ({analisis["porcentaje_bases"]["C"]}%)
-                        N: {analisis["bases_ambiguas"]["N"]} ({analisis["porcentaje_bases_ambiguas"]["A"]}%)
-                        R: {analisis["bases_ambiguas"]["R"]} ({analisis["porcentaje_bases_ambiguas"]["T"]}%)
-                        Y: {analisis["bases_ambiguas"]["Y"]} ({analisis["porcentaje_bases_ambiguas"]["G"]}%)
-                        W: {analisis["bases_ambiguas"]["W"]} ({analisis["porcentaje_bases_ambiguas"]["C"]}%)
-                        S: {analisis["bases_ambiguas"]["S"]} ({analisis["porcentaje_bases_ambiguas"]["C"]}%)
+                        N: {analisis["bases_ambiguas"]["N"]} ({analisis["porcentaje_bases_ambiguas"]["N"]}%)
+                        R: {analisis["bases_ambiguas"]["R"]} ({analisis["porcentaje_bases_ambiguas"]["R"]}%)
+                        Y: {analisis["bases_ambiguas"]["Y"]} ({analisis["porcentaje_bases_ambiguas"]["Y"]}%)
+                        W: {analisis["bases_ambiguas"]["W"]} ({analisis["porcentaje_bases_ambiguas"]["W"]}%)
+                        S: {analisis["bases_ambiguas"]["S"]} ({analisis["porcentaje_bases_ambiguas"]["S"]}%)
+                ------------------------------------ 
                 ''')
+                print(resultado_ambiguo)
             
             else:
-                analisis = analisis_secuencia(secuencia)
+                
                 resultado = textwrap.dedent(f'''
                 ------------------------------------
                 Secuencia: {analisis["secuencia"]}

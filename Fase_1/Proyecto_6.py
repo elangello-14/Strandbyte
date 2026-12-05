@@ -1,18 +1,16 @@
 # Funcionalidades
-chars_aceptados = {'A','T','G','C'}
-chars_ambiguos = ['N', 'R', 'Y', 'W', 'S']
+chars_aceptados = {'A', 'T', 'G', 'C', 'N', 'R', 'Y', 'W', 'S'}
+chars_ambiguos = {'N', 'R', 'Y', 'W', 'S'}
 
 def validar_secuencia(cadena):
     cadena = set(cadena)
     if cadena.issubset(chars_aceptados):
+        if not cadena.isdisjoint(chars_ambiguos):
+            return "True_chars_ambiguos"
+        else:
             return True
     else:
-        for char_ambiguo in chars_ambiguos:
-            # Estaría bien dar una vuelta a esto, quizás unir los conjuntos de chars aceptados y ambiguos
-            if char_ambiguo in cadena and cadena:
-                return "True_chars_ambiguos"
-            else:
-                return False
+        return False
 
 # Inputs y resultados
 if __name__ == "__main__":
