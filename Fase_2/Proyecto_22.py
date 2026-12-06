@@ -12,38 +12,34 @@ def analisis_secuencia(secuencia):
     longitud = len(secuencia)
     
     formula = 100 / longitud
-    gc = (contador["G"] + contador["C"]) * formula
+    gc = (contador["G"] + contador["C"]) * 100 / (contador["A"] + contador["T"] + contador["G"] + contador["C"])
+    datos = {
+        "secuencia": secuencia,
+        "porcentaje_gc": round(gc, 2),
+        "longitud": longitud,
+        "bases": {"A": contador["A"], "T": contador["T"], "G": contador["G"], "C": contador["C"]},
+        "porcentaje_bases": {"A": round(contador["A"] * formula, 2), "T": round(contador["T"] * formula, 2), "G": round(contador["G"] * formula, 2), "C": round(contador["C"] * formula, 2)},
+        }
     
     bases_ambiguas = {"N": contador["N"], "R": contador["R"], "Y": contador["Y"], "W": contador["W"], "S": contador["S"],}
     
-    if bases_ambiguas:
-        datos = {
-        "secuencia": secuencia,
-        "porcentaje_gc": round(gc, 2),
-        "longitud": longitud,
-        "bases": {"A": contador["A"], "T": contador["T"], "G": contador["G"], "C": contador["C"]},
-        "bases_ambiguas": bases_ambiguas,
-        "porcentaje_bases": {"A": round(contador["A"] * formula, 2), "T": round(contador["T"] * formula, 2), "G": round(contador["G"] * formula, 2), "C": round(contador["C"] * formula, 2)},
-        "porcentaje_bases_ambiguas": {"N": round(contador["N"] * formula, 2), "R": round(contador["R"] * formula, 2), "Y": round(contador["Y"] * formula, 2), "W": round(contador["W"] * formula, 2), "S": round(contador["S"] * formula, 2)}
-    }
-    
-    else: 
-        datos = {
-        "secuencia": secuencia,
-        "porcentaje_gc": round(gc, 2),
-        "longitud": longitud,
-        "bases": {"A": contador["A"], "T": contador["T"], "G": contador["G"], "C": contador["C"]},
-        "porcentaje_bases": {"A": round(contador["A"] * formula, 2), "T": round(contador["T"] * formula, 2), "G": round(contador["G"] * formula, 2), "C": round(contador["C"] * formula, 2)},
-    }
+    if any(bases_ambiguas.values()):
+        datos.update(
+        {
+            "bases_ambiguas": bases_ambiguas,
+            "porcentaje_bases_ambiguas": {"N": round(contador["N"] * formula, 2), "R": round(contador["R"] * formula, 2), "Y": round(contador["Y"] * formula, 2), "W": round(contador["W"] * formula, 2), "S": round(contador["S"] * formula, 2)}
+            }
+        )
     
     return datos
 
 
 # ---- INPUTS Y RESULTADOS ----
 if __name__ == "__main__":
-    # ruta = input("Introduce la ruta del archivo FASTA: ")
-    ruta = "Fase_2\\secuencias_2.fasta"
+    ruta = input("Introduce la ruta del archivo FASTA: ")
     archivo = Path(ruta)
+    
+    # --- Validación del FASTA
     try:
         datos_fasta = leer_fasta(archivo)
     
@@ -51,15 +47,24 @@ if __name__ == "__main__":
         print("La ruta no es correcta")
     
     else:
-        
         for i in range(len(datos_fasta)):
             secuencia = datos_fasta[i]["secuencia"]
-            if not secuencia: print("No se ha encontrado la secuencia")
+            contenido = Path(ruta).read_text()
+            estado = validar_secuencia(secuencia)
             
-            if not validar_secuencia(secuencia):
+            # --- Dentro del FASTA
+            if not secuencia: 
+                print("No se ha encontrado la secuencia")
+                continue
+            
+            if not contenido:
+                print("El archivo está vacío")
+            
+            # --- Estado de la secuencia y resultados
+            if not estado:
                 print("La secuencia es incorrecta")
                 
-            elif validar_secuencia(secuencia) == "True_chars_ambiguos":
+            elif estado == "True_chars_ambiguos":
                 analisis = analisis_secuencia(secuencia)
                 resultado_ambiguo = textwrap.dedent(f'''
                 ------------------------------------                                    
@@ -82,7 +87,7 @@ if __name__ == "__main__":
                 print(resultado_ambiguo)
             
             else:
-                
+                analisis = analisis_secuencia(secuencia)
                 resultado = textwrap.dedent(f'''
                 ------------------------------------
                 Secuencia: {analisis["secuencia"]}
@@ -93,6 +98,6 @@ if __name__ == "__main__":
                         T: {analisis["bases"]["T"]} ({analisis["porcentaje_bases"]["T"]}%)
                         G: {analisis["bases"]["G"]} ({analisis["porcentaje_bases"]["G"]}%)
                         C: {analisis["bases"]["C"]} ({analisis["porcentaje_bases"]["C"]}%)
+                ------------------------------------
                 ''')
                 print(resultado)
-                print("-----------------------------")
