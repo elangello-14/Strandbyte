@@ -11,23 +11,29 @@ def analisis_secuencia(secuencia):
     contador = Counter(secuencia)
     longitud = len(secuencia)
     
-    formula = 100 / longitud
-    gc = (contador["G"] + contador["C"]) * 100 / (contador["A"] + contador["T"] + contador["G"] + contador["C"])
+    division_porcentaje = 100 / longitud
+    bases_ambiguas = {"N": contador["N"], "R": contador["R"], "Y": contador["Y"], "W": contador["W"], "S": contador["S"]}
+
+    if set(secuencia).issubset(bases_ambiguas):
+        gc = 0
+    else:
+        gc = (contador["G"] + contador["C"]) * 100 / (contador["A"] + contador["T"] + contador["G"] + contador["C"])
+    
     datos = {
         "secuencia": secuencia,
         "porcentaje_gc": round(gc, 2),
         "longitud": longitud,
         "bases": {"A": contador["A"], "T": contador["T"], "G": contador["G"], "C": contador["C"]},
-        "porcentaje_bases": {"A": round(contador["A"] * formula, 2), "T": round(contador["T"] * formula, 2), "G": round(contador["G"] * formula, 2), "C": round(contador["C"] * formula, 2)},
+        "porcentaje_bases": {"A": round(contador["A"] * division_porcentaje, 2), "T": round(contador["T"] * division_porcentaje, 2), "G": round(contador["G"] * division_porcentaje, 2), "C": round(contador["C"] * division_porcentaje, 2)}
         }
     
-    bases_ambiguas = {"N": contador["N"], "R": contador["R"], "Y": contador["Y"], "W": contador["W"], "S": contador["S"],}
+    
     
     if any(bases_ambiguas.values()):
         datos.update(
         {
             "bases_ambiguas": bases_ambiguas,
-            "porcentaje_bases_ambiguas": {"N": round(contador["N"] * formula, 2), "R": round(contador["R"] * formula, 2), "Y": round(contador["Y"] * formula, 2), "W": round(contador["W"] * formula, 2), "S": round(contador["S"] * formula, 2)}
+            "porcentaje_bases_ambiguas": {"N": round(contador["N"] * division_porcentaje, 2), "R": round(contador["R"] * division_porcentaje, 2), "Y": round(contador["Y"] * division_porcentaje, 2), "W": round(contador["W"] * division_porcentaje, 2), "S": round(contador["S"] * division_porcentaje, 2)}
             }
         )
     
@@ -47,18 +53,16 @@ if __name__ == "__main__":
         print("La ruta no es correcta")
     
     else:
-        for i in range(len(datos_fasta)):
-            secuencia = datos_fasta[i]["secuencia"]
-            contenido = Path(ruta).read_text()
+        for datos in datos_fasta:
+            secuencia = datos["secuencia"]
+            
             estado = validar_secuencia(secuencia)
             
             # --- Dentro del FASTA
+
             if not secuencia: 
                 print("No se ha encontrado la secuencia")
                 continue
-            
-            if not contenido:
-                print("El archivo está vacío")
             
             # --- Estado de la secuencia y resultados
             if not estado:
@@ -71,7 +75,7 @@ if __name__ == "__main__":
                 <<< Análisis ambiguo >>>
                 Secuencia: {analisis["secuencia"]}
                     - Longitud: {analisis["longitud"]} nt
-                    - GC%: {analisis["porcentaje_gc"]}%
+                    - GC%: {analisis["porcentaje_gc"]}% ({analisis["bases"]["G"] + analisis["bases"]["C"]}/{analisis["longitud"]} bases)
                     - Conteo de bases:
                         A: {analisis["bases"]["A"]} ({analisis["porcentaje_bases"]["A"]}%)
                         T: {analisis["bases"]["T"]} ({analisis["porcentaje_bases"]["T"]}%)
