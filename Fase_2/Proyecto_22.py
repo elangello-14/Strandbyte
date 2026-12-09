@@ -8,26 +8,28 @@ import textwrap
 
 # ----- FUNCIONES --------
 def analisis_secuencia(secuencia):
+    if not secuencia.strip():
+        return "La secuencia no existe"
+    
     contador = Counter(secuencia)
     longitud = len(secuencia)
-    
     division_porcentaje = 100 / longitud
     bases_ambiguas = {"N": contador["N"], "R": contador["R"], "Y": contador["Y"], "W": contador["W"], "S": contador["S"]}
-
-    if set(secuencia).issubset(bases_ambiguas):
-        gc = 0
+    bases_canonicas =  contador["A"] + contador["T"] + contador["G"] + contador["C"]
+    
+    if bases_canonicas:
+        gc = (contador["G"] + contador["C"]) * 100 / bases_canonicas
     else:
-        gc = (contador["G"] + contador["C"]) * 100 / (contador["A"] + contador["T"] + contador["G"] + contador["C"])
+        gc = 0
     
     datos = {
         "secuencia": secuencia,
         "porcentaje_gc": round(gc, 2),
         "longitud": longitud,
         "bases": {"A": contador["A"], "T": contador["T"], "G": contador["G"], "C": contador["C"]},
+        "bases_canonicas_cantidad": bases_canonicas,
         "porcentaje_bases": {"A": round(contador["A"] * division_porcentaje, 2), "T": round(contador["T"] * division_porcentaje, 2), "G": round(contador["G"] * division_porcentaje, 2), "C": round(contador["C"] * division_porcentaje, 2)}
         }
-    
-    
     
     if any(bases_ambiguas.values()):
         datos.update(
@@ -37,8 +39,7 @@ def analisis_secuencia(secuencia):
             }
         )
     
-    return datos
-
+        return datos
 
 # ---- INPUTS Y RESULTADOS ----
 if __name__ == "__main__":
@@ -55,11 +56,9 @@ if __name__ == "__main__":
     else:
         for datos in datos_fasta:
             secuencia = datos["secuencia"]
-            
             estado = validar_secuencia(secuencia)
             
             # --- Dentro del FASTA
-
             if not secuencia: 
                 print("No se ha encontrado la secuencia")
                 continue
@@ -75,7 +74,7 @@ if __name__ == "__main__":
                 <<< Análisis ambiguo >>>
                 Secuencia: {analisis["secuencia"]}
                     - Longitud: {analisis["longitud"]} nt
-                    - GC%: {analisis["porcentaje_gc"]}% ({analisis["bases"]["G"] + analisis["bases"]["C"]}/{analisis["longitud"]} bases)
+                    - GC%: {analisis["porcentaje_gc"]}% ({analisis["bases"]["G"] + analisis["bases"]["C"]}/{analisis["bases_canonicas_cantidad"]} bases canónicas)
                     - Conteo de bases:
                         A: {analisis["bases"]["A"]} ({analisis["porcentaje_bases"]["A"]}%)
                         T: {analisis["bases"]["T"]} ({analisis["porcentaje_bases"]["T"]}%)
