@@ -25,17 +25,17 @@ from Proyecto_6 import validar_secuencia #type: ignore
 import textwrap
 
 
-# ----------------------------
+# ---------------------------------------------------------------
 # CONFIGURACIONES
-# ----------------------------
+# ---------------------------------------------------------------
 
 BASES_AMBIGUAS = ("N", "R", "Y", "W", "S")
 
 
 
-# ----------------------------
+# ---------------------------------------------------------------
 # FUNCIONES DEL PROYECTO
-# ----------------------------
+# ---------------------------------------------------------------
 
 def analisis_dinucleotidos(secuencia):
     if not secuencia.strip():
@@ -52,19 +52,26 @@ def analisis_dinucleotidos(secuencia):
     lista_dinucleotidos_ordenados = cantidad_dinucleotidos.most_common()
     cantidad_total_dinucleotidos = len(secuencia) - 1
     
-    porcentaje_cada_dinucleotido = []
-    for dinucleotido in cantidad_dinucleotidos:
-        calculo_porcentaje_cada_dinucleotido = cantidad_dinucleotidos[dinucleotido] * 100 / cantidad_total_dinucleotidos
-        porcentaje_cada_dinucleotido.append(calculo_porcentaje_cada_dinucleotido)
+    info_dinucleotidos = []
+    for i in range(0, len(lista_dinucleotidos_ordenados)):
+        dinucleotido = lista_dinucleotidos_ordenados[i][0]
+        calculo_porcentaje_dinucleotido = cantidad_dinucleotidos[dinucleotido] * 100 / cantidad_total_dinucleotidos
+        info_dinucleotidos.append({f"dinucleotido_{i+1}": (dinucleotido, round(calculo_porcentaje_dinucleotido, 2))})
     
-    return porcentaje_cada_dinucleotido
+    datos = {
+        "cantidad_dinucleotidos": cantidad_total_dinucleotidos,
+        "lista_dinucleotidos_ordenados": lista_dinucleotidos_ordenados,
+        "info_dinucleotidos": info_dinucleotidos
+        }
+    
+    return datos
 
 print(analisis_dinucleotidos("TGCAAAATA"))
 
 
-# ----------------------------
+# ---------------------------------------------------------------
 # PROGRAMA PRINCIPAL
-# ----------------------------
+# ---------------------------------------------------------------
 
 def main():
     ruta = Path(input("Escribe la ruta del archivo FASTA: "))
@@ -77,4 +84,23 @@ def main():
         return
     
     else:
-        pass
+        for datos in archivo_fasta:
+            secuencia = datos["secuencia"]
+            analisis = analisis_dinucleotidos(secuencia)
+            
+            for i in range(0, len(analisis["lista_dinucleotidos_ordenados"])):
+                res = f"{analisis["lista_dinucleotidos_ordenados"][i][0]} ---> {analisis["lista_dinucleotidos_ordenados"][i][1]}"
+            
+            resultado = textwrap.dedent(f'''
+            ---- ANÁLISIS DE DINUCLEÓTIDOS ----
+            Secuencia de ADN: {secuencia}
+            
+            - Cantidad de dinucleótidos: {analisis["cantidad_dinucleotidos"]} dinucleótidos
+            - Lista ordenada de dinucleótidos: 
+            {"".join(analisis["lista_dinucleotidos_ordenados"])}
+            
+            ''')
+            
+            print(resultado)
+
+main()
