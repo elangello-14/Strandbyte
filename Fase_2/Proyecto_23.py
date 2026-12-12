@@ -22,15 +22,13 @@ from Proyecto_11 import leer_fasta
 from collections import Counter
 from pathlib import Path
 from Proyecto_6 import validar_secuencia #type: ignore
-import textwrap
 
 
 # ---------------------------------------------------------------
-# CONFIGURACIONES
+# CONFIGURACIONES (solo bases ambiguas)
 # ---------------------------------------------------------------
 
 BASES_AMBIGUAS = ("N", "R", "Y", "W", "S")
-
 
 
 # ---------------------------------------------------------------
@@ -39,10 +37,10 @@ BASES_AMBIGUAS = ("N", "R", "Y", "W", "S")
 
 def analisis_dinucleotidos(secuencia):
     if not secuencia.strip():
-        return "La secuencia no existe"
+        return "Error: La secuencia no existe"
     
     if not set(secuencia).isdisjoint(BASES_AMBIGUAS):
-        return "La secuencia contiene bases ambiguas. Esta se excluye de este proyecto"
+        return "Advertencia: La secuencia contiene bases ambiguas. Esta se excluye de este proyecto"
     
     dinucleotidos = [secuencia[i:i+2] for i in range(0, len(secuencia))]
     if len(dinucleotidos[-1]) == 1:
@@ -59,6 +57,7 @@ def analisis_dinucleotidos(secuencia):
         info_dinucleotidos.append({f"dinucleotido_{i+1}": (dinucleotido, round(calculo_porcentaje_dinucleotido, 2))})
     
     datos = {
+        "secuencia": secuencia,
         "cantidad_dinucleotidos": cantidad_total_dinucleotidos,
         "lista_dinucleotidos_ordenados": lista_dinucleotidos_ordenados,
         "info_dinucleotidos": info_dinucleotidos
@@ -67,6 +66,40 @@ def analisis_dinucleotidos(secuencia):
     return datos
 
 print(analisis_dinucleotidos("TGCAAAATA"))
+print(analisis_dinucleotidos("TGCAAAATA")["info_dinucleotidos"][0]["dinucleotido_1"][0])
+print(analisis_dinucleotidos("TGCAAAATA")["secuencia"])
+
+
+
+# ---------------------------------------------------------------
+# PRESENTACIÓN DE RESULTADOS
+# ---------------------------------------------------------------
+
+def mostrar_informe(analisis):
+    lineas = [
+        f'-----------------------------',
+        f'Secuencia: {analisis["secuencia"]}',
+        f'Cantidad de dinucleotidos: {analisis["cantidad_dinucleotidos"]}'
+    ]
+    
+    for elementos in analisis["lista_dinucleotidos_ordenados"]:
+        dinucleotido = elementos[0]
+        cantidad = elementos[1]
+        
+        res_lista = f'Lista de dinucleótidos ordenados: {dinucleotido} ---> {cantidad}'
+        lineas.append(res_lista)
+    
+    for i in range(0, len(analisis["info_dinucleotidos"])):
+        dinucleotido = analisis["info_dinucleotidos"][i][f"dinucleotido_{i+1}"][0]
+        porcentaje = analisis["info_dinucleotidos"][i][f"dinucleotido_{i+1}"][1]
+        
+        res_info = f'Porcentaje de dinucleótidos: {dinucleotido} ---> {porcentaje}%'
+        lineas.append(res_info)
+    
+    lineas.append("-----------------------------")
+    
+    informe = "\n".join(lineas)
+    return informe
 
 
 # ---------------------------------------------------------------
@@ -86,21 +119,12 @@ def main():
     else:
         for datos in archivo_fasta:
             secuencia = datos["secuencia"]
-            analisis = analisis_dinucleotidos(secuencia)
+            estado = validar_secuencia(secuencia)
             
-            for i in range(0, len(analisis["lista_dinucleotidos_ordenados"])):
-                res = f"{analisis["lista_dinucleotidos_ordenados"][i][0]} ---> {analisis["lista_dinucleotidos_ordenados"][i][1]}"
-            
-            resultado = textwrap.dedent(f'''
-            ---- ANÁLISIS DE DINUCLEÓTIDOS ----
-            Secuencia de ADN: {secuencia}
-            
-            - Cantidad de dinucleótidos: {analisis["cantidad_dinucleotidos"]} dinucleótidos
-            - Lista ordenada de dinucleótidos: 
-            {"".join(analisis["lista_dinucleotidos_ordenados"])}
-            
-            ''')
-            
-            print(resultado)
+            if not estado: print("Error: La secuencia es incorrecta")
+            else:
+                analisis = analisis_dinucleotidos(secuencia)
+                print(mostrar_informe(analisis))
 
-main()
+if __name__ == "__main__":
+    main()
