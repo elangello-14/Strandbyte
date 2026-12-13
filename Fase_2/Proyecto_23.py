@@ -37,10 +37,10 @@ BASES_AMBIGUAS = ("N", "R", "Y", "W", "S")
 
 def analisis_dinucleotidos(secuencia):
     if not secuencia.strip():
-        return "Error: La secuencia no existe"
+        return None
     
     if not set(secuencia).isdisjoint(BASES_AMBIGUAS):
-        return "Advertencia: La secuencia contiene bases ambiguas. Esta se excluye de este proyecto"
+        return "bases_ambiguas"
     
     dinucleotidos = [secuencia[i:i+2] for i in range(0, len(secuencia))]
     if len(dinucleotidos[-1]) == 1:
@@ -65,10 +65,6 @@ def analisis_dinucleotidos(secuencia):
     
     return datos
 
-print(analisis_dinucleotidos("TGCAAAATA"))
-print(analisis_dinucleotidos("TGCAAAATA")["info_dinucleotidos"][0]["dinucleotido_1"][0])
-print(analisis_dinucleotidos("TGCAAAATA")["secuencia"])
-
 
 
 # ---------------------------------------------------------------
@@ -76,6 +72,11 @@ print(analisis_dinucleotidos("TGCAAAATA")["secuencia"])
 # ---------------------------------------------------------------
 
 def mostrar_informe(analisis):
+    if not analisis:
+        return "Error: La secuencia está vacía\n"
+    elif analisis == "bases_ambiguas":
+        return "Advertencia: la secuencia contiene bases ambiguas. Esta se excluye de este proyecto\n"
+    
     lineas = [
         f'-----------------------------',
         f'Secuencia: {analisis["secuencia"]}',
@@ -86,20 +87,22 @@ def mostrar_informe(analisis):
         dinucleotido = elementos[0]
         cantidad = elementos[1]
         
-        res_lista = f'Lista de dinucleótidos ordenados: {dinucleotido} ---> {cantidad}'
+        res_lista = f'{dinucleotido} ---> {cantidad}'
         lineas.append(res_lista)
     
     for i in range(0, len(analisis["info_dinucleotidos"])):
         dinucleotido = analisis["info_dinucleotidos"][i][f"dinucleotido_{i+1}"][0]
         porcentaje = analisis["info_dinucleotidos"][i][f"dinucleotido_{i+1}"][1]
         
-        res_info = f'Porcentaje de dinucleótidos: {dinucleotido} ---> {porcentaje}%'
+        res_info = f'Porcentaje dinucleótido {i+1}: {dinucleotido} ---> {porcentaje}%'
         lineas.append(res_info)
     
     lineas.append("-----------------------------")
+    lineas.append("\n")
     
     informe = "\n".join(lineas)
     return informe
+
 
 
 # ---------------------------------------------------------------
@@ -121,10 +124,11 @@ def main():
             secuencia = datos["secuencia"]
             estado = validar_secuencia(secuencia)
             
-            if not estado: print("Error: La secuencia es incorrecta")
-            else:
+            if estado or estado == "True_chars_ambiguos":
                 analisis = analisis_dinucleotidos(secuencia)
                 print(mostrar_informe(analisis))
+            else:
+                print("Error: La secuencia es incorrecta\n")
 
 if __name__ == "__main__":
     main()
